@@ -1,0 +1,38 @@
+jenkins:
+  systemMessage: "Pipeline DevOps Horizon"
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD:-admin}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://192.168.56.10:8080/"
+
+jobs:
+  - script: >
+      pipelineJob('horizon-devops') {
+        description('Build et deploiement automatique de l’application Horizon')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/endedjigoueulrichwilliam-sudo/projet-devops-cc')
+                }
+                branches('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+        triggers {
+          scm('H/5 * * * *')
+        }
+      }

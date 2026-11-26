@@ -149,8 +149,14 @@
         dest: "{{ stack_dir }}/"
         mode: "0644"
 
+    - name: Copier le Dockerfile personnalise de Jenkins
+      ansible.builtin.copy:
+        src: /vagrant/jenkins/
+        dest: "{{ stack_dir }}/jenkins/"
+        mode: "0644"
+
     - name: Lancer Jenkins, Prometheus, Grafana, node-exporter et cAdvisor
-      ansible.builtin.command: docker compose up -d
+      ansible.builtin.command: docker compose up -d --build
       args:
         chdir: "{{ stack_dir }}"
       register: compose_up

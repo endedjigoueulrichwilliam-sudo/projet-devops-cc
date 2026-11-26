@@ -126,3 +126,26 @@ Après un `vagrant halt` puis `vagrant up`, relancer Minikube dans la VM : `mini
 
 - Le port Docker 2375 est ouvert sans chiffrement pour que Terraform puisse atteindre la VM : c'est acceptable sur le réseau privé d'un TP, **jamais en production**.
 - Si la machine a peu de RAM, baisser `vb.memory` à 4096 dans le `Vagrantfile`.
+
+## 7. Relier l'application à Jenkins
+
+Le conteneur Jenkins est construit avec Docker CLI et kubectl, et a accès au Docker
+de la VM ainsi qu'au kubeconfig de l'utilisateur `vagrant`.
+
+Jenkins est configuré automatiquement par Jenkins Configuration as Code :
+
+1. Relancer la VM ou l'approvisionnement :
+   ```powershell
+   vagrant up --provision
+   ```
+2. Ouvrir `http://192.168.56.10:8080`.
+3. Se connecter avec `admin` / `admin`.
+4. Le job **horizon-devops** est déjà relié au dépôt GitHub configuré dans
+   `jenkins/casc/jenkins.yaml`. Il vérifie le dépôt toutes les 5 minutes.
+5. Lancer **Build with Parameters**.
+6. Jenkins construit l'image `horizon-app`, la déploie sur Docker à l'adresse
+   `http://192.168.56.10:8083`, puis affiche le résultat.
+
+Pour déployer aussi dans Minikube, relancer le job en activant le paramètre
+`DEPLOY_TO_KUBERNETES`. Le manifest crée deux pods Horizon et le service
+NodePort sur `http://192.168.56.10:30081`.
